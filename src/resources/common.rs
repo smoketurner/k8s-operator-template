@@ -83,7 +83,7 @@ pub fn generate_deployment(resource: &MyResource) -> Deployment {
             owner_references: Some(vec![owner_reference(resource)]),
             ..Default::default()
         },
-        spec: Some(k8s_openapi::api::apps::v1::DeploymentSpec {
+        spec: k8s_openapi::api::apps::v1::DeploymentSpec {
             replicas: Some(replicas),
             selector: k8s_openapi::apimachinery::pkg::apis::meta::v1::LabelSelector {
                 match_labels: Some({
@@ -170,7 +170,7 @@ pub fn generate_deployment(resource: &MyResource) -> Deployment {
                 }),
             },
             ..Default::default()
-        }),
+        },
         ..Default::default()
     }
 }

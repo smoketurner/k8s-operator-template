@@ -15,7 +15,7 @@ A production-ready template for building Kubernetes operators in Rust using [kub
 
 ### Prerequisites
 
-- Rust 1.92+ (install via [rustup](https://rustup.rs))
+- Rust 1.100.1+ (install via [rustup](https://rustup.rs))
 - Kubernetes cluster (local: [kind](https://kind.sigs.k8s.io), [minikube](https://minikube.sigs.k8s.io))
 - kubectl configured
 

@@ -12,9 +12,9 @@ This is a **template repository** for building Kubernetes operators in Rust usin
 
 | Component | Minimum Version |
 |-----------|-----------------|
-| Rust | 1.92+ (Edition 2024) |
-| Kubernetes | 1.35+ |
-| kube-rs | 3.x |
+| Rust | 1.100.1+ (Edition 2024) |
+| Kubernetes | 1.37+ |
+| kube-rs | 5.x |
 
 ## Customization Guide
 
