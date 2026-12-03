@@ -15,9 +15,9 @@ For full implementations, refer to the source files directly. This guide focuses
 
 | Component | Minimum Version | Notes |
 |-----------|-----------------|-------|
-| Rust | 1.92+ | Edition 2024, MSRV enforced in `Cargo.toml` |
+| Rust | 1.100.1+ | Edition 2024, MSRV enforced in `Cargo.toml` |
 | Kubernetes | 1.35+ | Required for latest API features |
-| kube-rs | 3.x | With k8s-openapi v1_35 feature |
+| kube-rs | 5.x | With k8s-openapi v1_35 feature |
 
 ---
 
@@ -324,7 +324,7 @@ Any state → Deleting (on deletion)
 | Optimization | Benefit |
 |--------------|---------|
 | `predicates::generation` | Skip reconciliation when only status changed |
-| `metadata_watcher` | Less memory for owned resources (Service, ConfigMap) |
+| `watcher` over `Api<PartialObjectMeta<K>>` | Less memory for owned resources (Service, ConfigMap) |
 | `default_backoff()` | Automatic retry with exponential backoff |
 | `any_semantic()` | More reliable in test environments |
 

@@ -18,8 +18,9 @@ use std::sync::Arc;
 use futures::{Stream, StreamExt};
 use k8s_openapi::api::apps::v1::Deployment;
 use k8s_openapi::api::core::v1::{ConfigMap, Service};
+use kube::core::PartialObjectMeta;
 use kube::runtime::watcher::Config as WatcherConfig;
-use kube::runtime::{Controller, WatchStreamExt, metadata_watcher, predicates, reflector, watcher};
+use kube::runtime::{Controller, WatchStreamExt, predicates, reflector, watcher};
 use kube::{Api, Client, Resource};
 use serde::de::DeserializeOwned;
 use tracing::{debug, error, info};
@@ -29,6 +30,20 @@ use crd::MyResource;
 
 /// Create namespaced or cluster-wide API based on scope
 pub fn scoped_api<T>(client: Client, namespace: Option<&str>) -> Api<T>
+where
+    T: Resource<Scope = k8s_openapi::NamespaceResourceScope>,
+    <T as Resource>::DynamicType: Default,
+    T: Clone + DeserializeOwned + std::fmt::Debug,
+{
+    match namespace {
+        Some(ns) => Api::namespaced(client, ns),
+        None => Api::all(client),
+    }
+}
+
+/// Namespaced-or-cluster metadata-only API (sets metadata-only Accept headers
+/// for get/list/watch/patch). Replaces the deprecated `metadata_watcher`.
+fn scoped_metadata_api<T>(client: Client, namespace: Option<&str>) -> Api<PartialObjectMeta<T>>
 where
     T: Resource<Scope = k8s_openapi::NamespaceResourceScope>,
     <T as Resource>::DynamicType: Default,
@@ -114,8 +129,8 @@ pub async fn run_controller_scoped(
     // Set up APIs for the controller (namespaced or cluster-wide)
     let myresources: Api<MyResource> = scoped_api(client.clone(), namespace);
     let deployments: Api<Deployment> = scoped_api(client.clone(), namespace);
-    let services: Api<Service> = scoped_api(client.clone(), namespace);
-    let configmaps: Api<ConfigMap> = scoped_api(client.clone(), namespace);
+    let services_meta = scoped_metadata_api::<Service>(client.clone(), namespace);
+    let configmaps_meta = scoped_metadata_api::<ConfigMap>(client.clone(), namespace);
 
     // Use consistent watcher configuration across all controllers
     let watcher_config = default_watcher_config();
@@ -124,14 +139,14 @@ pub async fn run_controller_scoped(
     let (reader, resource_stream) = create_filtered_stream(myresources, watcher_config.clone());
 
     // Create and run the controller using for_stream with the pre-filtered stream
-    // Memory optimization: Use metadata_watcher for owned resources where we only need to know
-    // they exist/changed (Services, ConfigMaps). Keep full watcher for Deployment
-    // since we read .status.readyReplicas. metadata_watcher returns PartialObjectMeta which only
-    // contains TypeMeta + ObjectMeta, reducing memory and IO.
+    // Memory optimization: Use watcher over Api<PartialObjectMeta<…>> for owned resources where
+    // we only need to know they exist/changed (Services, ConfigMaps). Keep full watcher for
+    // Deployment since we read .status.readyReplicas. PartialObjectMeta only contains
+    // TypeMeta + ObjectMeta, reducing memory and IO.
     Controller::for_stream(resource_stream, reader)
         .owns(deployments, watcher_config.clone())
-        .owns_stream(metadata_watcher(services, watcher_config.clone()).touched_objects())
-        .owns_stream(metadata_watcher(configmaps, watcher_config).touched_objects())
+        .owns_stream(watcher(services_meta, watcher_config.clone()).touched_objects())
+        .owns_stream(watcher(configmaps_meta, watcher_config).touched_objects())
         .run(reconcile, controller::reconciler::error_policy, ctx)
         .for_each(|result| async move {
             match result {
