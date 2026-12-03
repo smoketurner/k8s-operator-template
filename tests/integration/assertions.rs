@@ -53,11 +53,7 @@ pub async fn assert_deployment_replicas(
         .await
         .unwrap_or_else(|e| panic!("Failed to get Deployment {}/{}: {}", namespace, name, e));
 
-    let actual_replicas = deployment
-        .spec
-        .as_ref()
-        .and_then(|s| s.replicas)
-        .unwrap_or(0);
+    let actual_replicas = deployment.spec.replicas.unwrap_or(0);
 
     assert_eq!(
         actual_replicas, expected_replicas,
@@ -74,11 +70,7 @@ pub async fn assert_deployment_ready(client: Client, namespace: &str, name: &str
         .await
         .unwrap_or_else(|e| panic!("Failed to get Deployment {}/{}: {}", namespace, name, e));
 
-    let desired = deployment
-        .spec
-        .as_ref()
-        .and_then(|s| s.replicas)
-        .unwrap_or(1);
+    let desired = deployment.spec.replicas.unwrap_or(1);
 
     let ready = deployment
         .status

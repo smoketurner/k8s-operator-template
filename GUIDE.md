@@ -16,8 +16,8 @@ For full implementations, refer to the source files directly. This guide focuses
 | Component | Minimum Version | Notes |
 |-----------|-----------------|-------|
 | Rust | 1.100.1+ | Edition 2024, MSRV enforced in `Cargo.toml` |
-| Kubernetes | 1.35+ | Required for latest API features |
-| kube-rs | 5.x | With k8s-openapi v1_35 feature |
+| Kubernetes | 1.37+ | Required for latest API features |
+| kube-rs | 5.x | With k8s-openapi v1_37 feature |
 
 ---
 
@@ -630,7 +630,7 @@ Termination → process exits
 
 ## 10. Kubernetes 1.35+ Features
 
-This template targets Kubernetes 1.35+ as the minimum version, enabling use of modern API features.
+This template targets Kubernetes 1.37+ as the minimum version, enabling use of modern API features.
 
 ### 10.1 In-Place Resource Resizing
 
